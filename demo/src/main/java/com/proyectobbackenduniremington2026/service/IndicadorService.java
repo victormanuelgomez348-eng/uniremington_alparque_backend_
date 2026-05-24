@@ -1,11 +1,11 @@
 package com.proyectobbackenduniremington2026.service;
 
 import com.proyectobbackenduniremington2026.repository.ServicioPrestadoRepository;
-import com.proyectobbackenduniremington2026.repository.BeneficiarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -14,24 +14,28 @@ public class IndicadorService {
     @Autowired
     private ServicioPrestadoRepository servicioRepo;
 
-    @Autowired
-    private BeneficiarioRepository beneficiarioRepo;
+    /**
+     * Mapea los resultados del conteo JPQL por cobertura (Municipios)
+     */
+    public Map<String, Long> obtenerDatosCobertura() {
+        List<Object[]> resultados = servicioRepo.countByCobertura();
+        Map<String, Long> mapaCobertura = new HashMap<>();
 
+        for (Object[] fila : resultados) {
+            String municipio = (String) fila[0];
+            Long cantidad = (Long) fila[1];
+            mapaCobertura.put(municipio, cantidad);
+        }
+        return mapaCobertura;
+    }
+
+    /**
+     * Entrega las métricas requeridas por el controlador para el Dashboard
+     */
     public Map<String, Object> getDashboardCompleto() {
-        Map<String, Object> stats = new HashMap<>();
-        
-        // 1. Número total de beneficiarios
-        stats.put("totalBeneficiarios", beneficiarioRepo.count());
-        
-        // 2. Servicios prestados por facultad
-        stats.put("porFacultad", servicioRepo.countByFacultad());
-        
-        // 3. Casos por resultado (Atendidos vs Remitidos)
-        stats.put("porResultado", servicioRepo.countByResultado());
-        
-        // 4. Cobertura territorial (Municipios)
-        stats.put("porCobertura", servicioRepo.countByCobertura());
-        
-        return stats;
+        Map<String, Object> dashboard = new HashMap<>();
+        dashboard.put("cobertura", obtenerDatosCobertura());
+        dashboard.put("totalServicios", servicioRepo.count());
+        return dashboard;
     }
 }

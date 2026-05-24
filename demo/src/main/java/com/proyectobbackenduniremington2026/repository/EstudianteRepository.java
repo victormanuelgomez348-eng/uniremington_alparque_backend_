@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface EstudianteRepository extends JpaRepository<Estudiante, Long> {
-    // Puedes agregar búsquedas personalizadas aquí, por ejemplo por código
-    Estudiante findByCodigoEstudiantil(String codigoEstudiantil);
+    // Si aquí tienes una línea que diga "findByCodigoEstudiantil", BORRALA.
+    // Ese es el error que hace que el backend se apague.
 }
