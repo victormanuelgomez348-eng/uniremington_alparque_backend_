@@ -1,34 +1,27 @@
 package com.proyectobbackenduniremington2026.controller;
 
 import com.proyectobbackenduniremington2026.model.Jornada;
-import com.proyectobbackenduniremington2026.service.JornadaService;
+import com.proyectobbackenduniremington2026.repository.JornadaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-import java.util.List;
-
 @RestController
+@RequestMapping("/api/jornada")
 @CrossOrigin(origins = "http://localhost:4200")
-@RequestMapping("/api/jornadas")
 public class JornadaController {
 
     @Autowired
-    private JornadaService service;
-
-    @GetMapping
-    public List<Jornada> listar() {
-        return service.listar();
-    }
+    private JornadaRepository repo;
 
     @PostMapping
-    public ResponseEntity<?> guardar(@RequestBody Jornada jornada) {
+    public ResponseEntity<Jornada> crearSolicitud(@RequestBody Jornada jornada) {
         try {
-            Jornada guardada = service.guardar(jornada);
+            Jornada guardada = repo.save(jornada);
             return ResponseEntity.ok(guardada);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("message", "Error al guardar jornada: " + e.getMessage()));
+            System.err.println("Error al guardar jornada: " + e.getMessage());
+            return ResponseEntity.internalServerError().build();
         }
     }
 }
